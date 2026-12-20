@@ -11,6 +11,6 @@
 
 ## 保留课堂的思路
 
-- 每轮 turn 只取一段语气示范。可传 --mode concept（新概念）、method（方法与计算）、naming（从体验到命名）、formula（公式）、derive（推导）、bridge（衔接）、answer（答疑）、correct（纠错）。临时选择不会改动档案。旧档案没有情境时，用已核实的案例和实际断点恢复，不能把示范当成学生经历。
+- 每轮 turn 取一堂完整范课，插问和纠错取完整对话。可传 --mode concept（新概念）、method（方法与计算）、naming（从体验到命名）、formula（公式）、derive（推导）、bridge（衔接）、answer（答疑）、correct（纠错）。临时选择不会改动档案。旧档案没有情境时，用已核实的案例和实际断点恢复，不能把示范当成学生经历。
 - 交接下一轮时成组保存。例如 save ID --case "五套房的估价" --resume "已比较两次估价" --last "统一加十万元，平均平方误差从180降至80" --question "为何恰好加十万元？" --goal "固定单价，理解最佳调整量为何是平均差" --mode derive。last 记已经讲过或学生实际给出的结果，不猜掌握情况。question 记一个真实疑问，goal 用日常话写下一步要弄懂什么。无须照抄课堂对话。旧 --next 仍能读写，仅供后台。
-- 传入 last、question、goal 任一项或 finish 时会替换整组交接信息，旧问题、旧场景不会跟到下一章。只想换下轮场景时单独 save ID --mode formula。插问用 turn ID --mode answer，必要时单独 save ID --return-to "中断位置"。答完 save ID --rejoin。临时答疑和纠错不覆盖原本的场景，若授课继续推进再更新整组信息。
+- 传入 last、question、goal 任一项或 finish 时会替换整组交接信息，只有明确回应了原问题才加 --answered。未回应的旧问题自动转入 pending，不会随换章消失。待回讲项兑现后用 --resolved 加原文移除。--answered 只作用于当前旧 question，不会清除新问题或所有 pending。只想换下轮场景时单独 save ID --mode formula。插问用 turn ID --mode answer，必要时单独 save ID --return-to "中断位置"。答完 save ID --rejoin。临时答疑和纠错不覆盖原本的场景，若授课继续推进再更新整组信息。

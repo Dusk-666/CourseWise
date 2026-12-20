@@ -46,20 +46,27 @@ with tempfile.TemporaryDirectory() as td:
     stable=run('turn')
     assert '为何加十万元' in stable and '先别急着求导' in stable
     run('save','--return-to','回到调整量')
-    samples=set()
+    examples={k:(script.parent/'references'/('class-'+k+'.md')).read_text('utf8').strip() for k in ('concepts','math','dialogue')}
     for mode in ('answer','correct','concept','naming','method','formula','derive','bridge'):
         reply=run('turn','--mode',mode)
         assert '回到调整量' in reply and '找最佳调整量' in reply
-        assert reply.count('语气示范')==1 and '发出前默查' in reply.splitlines()[-1]
-        samples.add(reply.split('语气示范')[1].split('测试 第')[0])
-    assert len(samples)==8
+        kind='dialogue' if mode in ('answer','correct') else 'math' if mode in ('naming','formula','derive') else 'concepts'
+        assert examples[kind] in reply and '发出前默查' in reply.splitlines()[-1]
+        assert reply.count('完整范课开始')==1
     run('save','--rejoin')
     for _ in range(12):
         assert run('turn')==stable
     run('save','--finish','1','--resume','换章','--last','已经估价','--goal','检验新数据','--mode','bridge')
     new=run('turn')
-    assert '为何加十万元' not in new and '先别急着求导' not in new and '检验新数据' in new
+    assert '待回讲 为何加十万元' in new and '先别急着求导' not in new and '检验新数据' in new
     assert '其他章节专用' in new and '调价后误差变小' not in new
+    run('save','--resolved','为何加十万元','--question','为何按平均值比较？')
+    assert '为何加十万元' not in run('turn')
+    run('save','--answered','--question','怎样选组数？','--goal','调整组数')
+    latest=run('turn')
+    assert '为何按平均值比较？' not in latest and '怎样选组数？' in latest
+    run('save','--answered')
+    assert '怎样选组数？' not in run('turn')
     run('turn','--mode','invalid',fail=True)
     pdf(root/'W1.2_Regression_1.pdf', 'Updated')
     assert '索引待更新' in run('turn')

@@ -1,11 +1,16 @@
 # CourseWise
+
+**[下载 1.0.0 正式版](https://github.com/Dusk-666/CourseWise/releases/download/1.0.0/CourseWise-1.0.0.zip)** · [发布说明](https://github.com/Dusk-666/CourseWise/releases/tag/1.0.0)
+
 CourseWise 是一款面向大学生的个性化 AI 讲课 Skill。它能够自主阅读课程资料，重新规划教学顺序，从整体框架出发，通过生活案例、中英双语术语、公式推导和交互式可视化，循序渐进地讲解整门课程。  支持个性化基础评估、跨课程学习记忆、学习进度追踪和薄弱知识点记录。严格遵循课件范围与教学深度，兼顾知识理解和期末备考，让复杂的大学课程变得清晰、生动、容易理解。
 
-## v1.1.0 · 让每次续课都接得上
+## 从上次的问题接着讲
 
 老师会记下上次讲到的结果、留下的问题和下一步目标。比如刚用五套房子比较完两种估价方法，下一次就可以从“为什么每套房统一加 10 万元，整体反而猜得更准？”继续。页码留给备课核对。
 
-每轮只选取一个相关的[讲课示范](teach-course/references/voice.md)，涵盖概念、操作、命名、公式、推导、答疑、纠错和章节衔接。示范用于保持讲述风格，不会写入个人学习记录。
+每轮根据场景读一份完整范课，参考[公式课](teach-course/references/class-math.md)、[概念课](teach-course/references/class-concepts.md)或[插问与纠错](teach-course/references/class-dialogue.md)。上次没答完的问题会留在待回讲清单。示范用于保持讲述风格，不会写入个人学习记录。
+
+为保留原有下载链接，Beta 1、Beta 2 沿用历史标签 `v1.0.0`、`v1.1.0`。首个正式版标签为 `1.0.0`。
 
 ## 安装与使用
 

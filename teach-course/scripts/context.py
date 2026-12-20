@@ -6,18 +6,26 @@ import home
 CORE=Path(__file__).resolve().parents[1]/'references'/'core.md'
 MODES=('concept','method','naming','formula','derive','answer','correct','bridge')
 
+LESSONS={
+    'concept': ('concepts','先让人遇到难题，从一次尝试中发现下一步。'),
+    'method': ('concepts','带学生亲自走一轮，比较选择带来的结果。'),
+    'naming': ('math','学生用日常话能讲清了，再给正式名字。'),
+    'formula': ('math','先填数字，再将能变的位置换成符号。'),
+    'derive': ('math','解释为什么想到这一步，再衔接推导和实际含义。'),
+    'bridge': ('concepts','兑现上次的问题，让答案引出新困难。'),
+    'answer': ('dialogue','先直答，不替学生发言，再接回原题。'),
+    'correct': ('dialogue','指出哪一步成立，换个例子让分歧看得见。'),
+}
+
 def example(d,a):
-    library=CORE.with_name('voice.md').read_text('utf-8-sig')
-    samples={}
-    for block in library.split('\n## ')[1:]:
-        title,_,body=block.partition('\n')
-        samples[title.split()[0]]=body.strip()
-    mode=a.mode or d.get('lesson_mode', 'bridge' if d.get('next') else 'concept')
-    print('语气示范（只学讲法，不是本班事实，勿照抄）')
-    print(samples[mode if mode in MODES else 'concept'])
+    mode=a.mode or d.get('lesson_mode','concept')
+    kind,focus=LESSONS.get(mode,LESSONS['concept'])
+    print('完整范课开始 · 只学讲法和排版，不照搬案例、经历或篇幅。')
+    print(CORE.with_name('class-'+kind+'.md').read_text('utf-8-sig').strip())
+    print('完整范课结束 · 以下才是当前课堂。',focus)
 
 def finish_turn():
-    print('发出前默查：回应了学生吗？新词和符号有铺垫、双语准确吗？图、计算和推导对得上吗？删掉报页、套话、重复总结，保留必要解释和自然衔接。只发课堂内容。')
+    print('发出前默查：接住问题、兑现上次承诺了吗？重要一步能看懂为什么吗？是否一两句一段，公式有前因后果？检查原文、双语、图和计算。把密集长段改写成自然短段，删掉报页和重复总结。只发课堂内容。')
 
 def digest(path):
     h=hashlib.sha256()
@@ -75,7 +83,14 @@ def changes(files,idx):
                   if files.get(k,(None,None))[1]!=idx.get(k,{}).get('hash'))
 
 def checkpoint(d,a):
-    if any(v is not None for v in (a.last,a.question,a.goal,a.finish)):
+    advancing=any(v is not None for v in (a.last,a.question,a.goal,a.finish))
+    previous=d.get('question')
+    if a.answered:
+        d.pop('question',None)
+    elif advancing and previous and previous!=a.question:
+        # Carry unresolved questions across chapter changes and interruptions.
+        a.defer.append(previous)
+    if advancing:
         for field in ('last','question','goal','lesson_mode','next'):
             d.pop(field,None)
     if a.mode and a.mode not in ('answer','correct'):
@@ -103,6 +118,7 @@ def checkpoint(d,a):
 def brief(d,a):
     print(CORE.read_text('utf-8-sig').strip())
     example(d,a)
+    if d.get('question'): print('先回答或接住学生对上次问题的回答：',d['question'])
     route=d['route']
     n=a.chapter if a.chapter is not None else next((i for i,x in enumerate(route) if x not in d['done']),len(route))
     if not 0<=n<=len(route): raise ValueError('章节号越界')
@@ -110,14 +126,14 @@ def brief(d,a):
     print(d['title'],d.get('status','核对备课状态'),f'第{n}章' if n<len(route) else '',title)
     profile=home.read(home.PROFILE,{})
     print('基础', ' '.join(k+'='+profile.get(k,'未选') for k in d['requires']))
-    for key,label in [('case','沿用案例'),('last','刚讲到'),('question','留下的问题'),
+    for key,label in [('case','沿用案例'),('last','刚讲到'),
                       ('goal','带学生发现'),('return_to','插问后回到')]:
         if d.get(key): print(label,d[key])
     for key,label in [('weak','薄弱'),('pending','待回讲')]:
         items=d.get(key,[])
         if items:
-            print(label,'；'.join(items if a.all else items[-4:]))
-            if not a.all and len(items)>4: print('另有',len(items)-4,'项，加 --all')
+            print(label,'；'.join(items if a.all or key=='pending' else items[-4:]))
+            if key=='weak' and not a.all and len(items)>4: print('另有',len(items)-4,'项，加 --all')
     if a.all or n==0: print('路线',' / '.join(route))
     print('以下仅供教师核对，勿按此顺序或逐页朗读')
     for key in ('resume','next'):
@@ -137,6 +153,7 @@ def main():
     for key in ('chapter','finish'): p.add_argument('--'+key,type=int)
     for key in ('case','resume','return-to','next','pdf','span','last','question','goal'): p.add_argument('--'+key)
     p.add_argument('--mode',choices=MODES)
+    p.add_argument('--answered',action='store_true')
     p.add_argument('--rejoin',action='store_true')
     for key in ('weak','understood','defer','resolved','cover'): p.add_argument('--'+key,action='append',default=[])
     p.add_argument('--all',action='store_true')
