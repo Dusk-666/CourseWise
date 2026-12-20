@@ -1,0 +1,47 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>我的课程</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;background:#f5f4ee;color:#193733;font:15px/1.7 "Microsoft Yahei",sans-serif;padding:32px 4%}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{font-weight:bold;letter-spacing:2px}select,button{font:inherit;border-radius:8px;border:1px solid #d5dfdb;padding:7px 12px;background:white;color:inherit;max-width:100%}button{cursor:pointer;background:#126852;color:white;border:none;padding:9px 21px}button:disabled{opacity:.6}article{background:#103f39;color:white;border-radius:20px;margin:24px 0;padding:28px 32px}h1,h2,p{margin:0}h1{font:600 32px/1.5 "Microsoft Yahei",sans-serif}h2{font-size:19px;margin-bottom:8px}article p{color:#d1ebe2;margin-top:10px}progress{width:100%;accent-color:#edc46b;height:11px;margin-top:18px}main{display:grid;grid-template-columns:1.12fr 1fr;gap:20px;align-items:start}section{background:white;border:1px solid #e4e6df;border-radius:16px;padding:22px;margin-bottom:18px}small,#msg{font-size:13px;color:#54716a}.item{padding:14px 0;border-bottom:1px solid #edf0eb}.item:last-child{border:0}.item div{flex:1;min-width:140px}.item small{display:block}.num{color:#71837d;font:14px monospace}b{color:#087058;font-size:13px}.current{background:#edf7f2;padding:12px;border-radius:8px}footer{margin:16px 0;color:#597169;font-size:13px}#saveLine{margin-top:18px}#msg{flex:1}#msg.err{color:#aa321a} @media(max-width:760px){main{display:block}body{padding:18px 4%}article{padding:20px}h1{font-size:24px}}
+</style>
+<header>我的学习主页<select id="course" aria-label="切换课程"></select></header>
+<article><div class="row"><h1 id="title"></h1><span id="count"></span></div><progress id="bar" aria-label="完成进度"></progress><p id="resume"></p></article>
+<main><div><section><h2>我的基础</h2><small>按这门课实际需要的知识选择。相同科目的自评会在本机各课程间共享。</small><form id="form"><div id="levels"></div><div class="row" id="saveLine"><span id="msg" role="status"></span><button id="save">保存基础</button></div></form></section>
+<section><h2>还不熟悉的地方</h2><div id="weak"></div></section>
+<section><h2>接着学</h2><p id="hint"></p><small>保存后把这句话发到 Codex 聊天中。上完课可刷新页面查看进度。</small></section></div>
+<section><h2>学习路线</h2><div id="route"></div></section></main>
+<footer>仅保存在本机 · 两小时无操作后，回到聊天说“打开学习主页”即可重新连接。</footer>
+<script>
+const el=id=>document.getElementById(id), make=(tag,txt,cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e}
+let active='',patch={}
+function message(txt,error=false){el('msg').textContent=txt;el('msg').className=error?'err':''}
+async function load(id,save=false){
+ el('save').disabled=el('course').disabled=true;el('levels').inert=true
+ try{
+ const r=await fetch('data/'+id,save?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(patch)}:{})
+ if(!r.ok)throw Error()
+ const d=await r.json()
+ active=d.course_id;patch={}
+ el('course').replaceChildren(...Object.entries(d.courses).map(([k,t])=>new Option(t,k,false,k===active)))
+ el('title').textContent=document.title=d.title
+ el('count').textContent='已完成 '+d.done.length+' / '+d.route.length+' 章'
+ el('bar').max=d.route.length;el('bar').value=d.done.length;el('resume').textContent='学习位置 · '+d.resume
+ el('levels').replaceChildren()
+ for(const [name,use] of Object.entries(d.requires)){
+ const row=make('div','','item row'),label=make('div',name),list=make('select','')
+ list.setAttribute('aria-label',name);label.append(make('small',use))
+ d.choices.forEach(v=>list.add(new Option(v,v,false,d.levels[name]===v)))
+ list.onchange=()=>{patch[name]=list.value;message('有未保存的修改')}
+ row.append(label,list);el('levels').append(row)
+ }
+ message(save?'已保存，回到聊天即可使用。':Object.keys(d.requires).length?'不确定可留空，讲到时再补。':'无需额外前置课程。')
+ el('weak').replaceChildren(...(d.weak.length?d.weak:['暂时没有记录']).map(w=>make('p',w,'item')))
+ el('route').replaceChildren()
+ const next=d.route.find(t=>!d.done.includes(t))
+ d.route.forEach((t,i)=>{const row=make('div','','item row'+(next===t?' current':''));row.append(make('span',String(i).padStart(2,'0'),'num'),make('div',t),make('b',[d.done.includes(t)?'已完成':next===t?'接下来':'',d.mastery[t]].filter(Boolean).join(' · ')));el('route').append(row)})
+ el('hint').textContent='$teach-course '+(d.done.length?'继续学习':'开始学习')+d.title+'（'+active+'）'
+ }catch{el('course').value=active;message('连接失败，请在聊天中重新打开学习主页。',true)}
+ finally{el('save').disabled=el('course').disabled=false;el('levels').inert=false}
+}
+el('form').onsubmit=e=>{e.preventDefault();load(active,true)}
+el('course').onchange=e=>{if(Object.keys(patch).length&&!confirm('切换课程将放弃未保存的修改，继续吗？'))e.target.value=active;else load(e.target.value)}
+load('')
+</script></html>

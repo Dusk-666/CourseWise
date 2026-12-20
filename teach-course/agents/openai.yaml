@@ -1,0 +1,4 @@
+interface:
+  display_name: "大学课程精讲"
+  short_description: "从课件重排学习路线，以双语术语、案例和图解带你逐章学懂大学课程"
+  default_prompt: "用 $teach-course 根据我的课程资料备课，打开学习主页，从十分钟内的课程导览开始。"

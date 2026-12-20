@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.teach-course/
+pdf-cache/
+*.pdf
+*.docx
+*.pptx
+/机器学习.json
+/打开机器学习主页.cmd

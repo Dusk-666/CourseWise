@@ -1,0 +1,10 @@
+# 小范围读取与增量保存
+
+以下命令均接在 py -B scripts/context.py 后，ID 是本机课程 ID。缓存只放在用户档案目录 pdf-cache/ID，依赖 pypdf 的只有 index。首次建立课程时先用 home.py put 写入 title、source、requires、route、status。source 为真实资料目录或单份 PDF 的绝对路径。非 PDF 材料需另外核对。
+
+- index ID 按内容摘要更新 PDF 索引，复用未变的页文本。list ID 显示相对文件名、页数及优先看原页的页码。文字缓存不代表已读懂，图和公式始终看原页。首次分批阅读，按课件内容和学校文件区分主次，勿把往年卷当主线。
+- 用 home.py put 合并已核对的 map 数组，条目示例 {"ref":"讲义.pdf 第 8 页","topic":"回归（Regression）","chapter":"怎样估算价格？","depth":"判断例子","terms":["标签（label）"]}。chapter 必须是路线中的完整标题。terms 只存核实过的原文对照。变更时修订受影响的条目、失效覆盖和状态，保留其他章节，不能用空数组覆盖。全部核对完成后更新 status，再运行 reviewed ID 清除待核对提示。
+- turn ID 默认给核心规则、基础、断点、最近四个薄弱和待回讲项、首个未完成章的待讲映射。临时进入指定章用 --chapter 2。提示有更早事项时按需加 --all，章末务必核清。第 0 章含全路线。对话中已有原文就不重复传。
+- find ID "关键词" 默认只返八个命中片段，--pdf "子目录/a.pdf" 限定文件。pages ID --pdf "子目录/a.pdf" --span 8-11 按 PDF 文件实际页读取。turn 可带相同两项。发现资料变化先重新 index，只重看差异。缓存仅是文字，用原文件核实内容。
+- save ID --resume "当前位置" --case "沿用案例" --next "下一步" --return-to "插问后接回的位置"。仅传变更字段。回到主线可把 --return-to 设为“已接回”。用 --weak "具体困难" 增加，--understood "同一条文本" 移除。--defer 和 --resolved 同理管理待讲项。--cover "讲义.pdf 第 8 页 · 回归（Regression）" 逐项覆盖，必须严格按 ref、空格、·、空格、topic 拼接。可重复传多项。确认讲完章节才用 --finish 2（导览为 0），同步更新断点。掌握判断有证据才改 mastery。只保存实际发生的内容，绝不写入聊天全文。
+- 从新窗口恢复只用 turn。若只是日常授课，不用 show 整份档案，不要求学生重复说明。
