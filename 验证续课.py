@@ -36,11 +36,31 @@ with tempfile.TemporaryDirectory() as td:
     run('reviewed')
     run('save','--finish','0','--resume','回到原题','--weak','平方','--defer','推导','--case','房价')
     t=run('turn','--pdf','W1.2_Regression_1.pdf','--span','8')
-    assert all(x in t for x in ['高等数学=中','平方','推导','房价','回到原题','回归（Regression）','Regression is','中文译名']) and '其他章节专用' not in t
+    assert all(x in t for x in ['高等数学=中','薄弱 平方','推导','房价','回到原题','回归（Regression）','Regression is','中文译名']) and '其他章节专用' not in t
     run('save','--understood','平方','--resolved','推导','--cover','a · 回归（Regression）')
     t=run('turn')
-    assert '平方' not in t and '待回讲' not in t and '回归（Regression）' not in t
+    assert '薄弱 平方' not in t and '待回讲' not in t and '回归（Regression）' not in t
     assert '已讲 a' in run('turn','--all')
+    # Each call starts an independent process with no chat history.
+    run('save','--last','调价后误差变小','--question','为何加十万元','--goal','找最佳调整量','--mode','derive')
+    stable=run('turn')
+    assert '为何加十万元' in stable and '先别急着求导' in stable
+    run('save','--return-to','回到调整量')
+    samples=set()
+    for mode in ('answer','correct','concept','naming','method','formula','derive','bridge'):
+        reply=run('turn','--mode',mode)
+        assert '回到调整量' in reply and '找最佳调整量' in reply
+        assert reply.count('语气示范')==1 and '发出前默查' in reply.splitlines()[-1]
+        samples.add(reply.split('语气示范')[1].split('测试 第')[0])
+    assert len(samples)==8
+    run('save','--rejoin')
+    for _ in range(12):
+        assert run('turn')==stable
+    run('save','--finish','1','--resume','换章','--last','已经估价','--goal','检验新数据','--mode','bridge')
+    new=run('turn')
+    assert '为何加十万元' not in new and '先别急着求导' not in new and '检验新数据' in new
+    assert '其他章节专用' in new and '调价后误差变小' not in new
+    run('turn','--mode','invalid',fail=True)
     pdf(root/'W1.2_Regression_1.pdf', 'Updated')
     assert '索引待更新' in run('turn')
     run('find','Regression',fail=True)

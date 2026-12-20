@@ -4,6 +4,20 @@ from pathlib import Path
 import home
 
 CORE=Path(__file__).resolve().parents[1]/'references'/'core.md'
+MODES=('concept','method','naming','formula','derive','answer','correct','bridge')
+
+def example(d,a):
+    library=CORE.with_name('voice.md').read_text('utf-8-sig')
+    samples={}
+    for block in library.split('\n## ')[1:]:
+        title,_,body=block.partition('\n')
+        samples[title.split()[0]]=body.strip()
+    mode=a.mode or d.get('lesson_mode', 'bridge' if d.get('next') else 'concept')
+    print('语气示范（只学讲法，不是本班事实，勿照抄）')
+    print(samples[mode if mode in MODES else 'concept'])
+
+def finish_turn():
+    print('发出前默查：回应了学生吗？新词和符号有铺垫、双语准确吗？图、计算和推导对得上吗？删掉报页、套话、重复总结，保留必要解释和自然衔接。只发课堂内容。')
 
 def digest(path):
     h=hashlib.sha256()
@@ -61,6 +75,16 @@ def changes(files,idx):
                   if files.get(k,(None,None))[1]!=idx.get(k,{}).get('hash'))
 
 def checkpoint(d,a):
+    if any(v is not None for v in (a.last,a.question,a.goal,a.finish)):
+        for field in ('last','question','goal','lesson_mode','next'):
+            d.pop(field,None)
+    if a.mode and a.mode not in ('answer','correct'):
+        d['lesson_mode']=a.mode
+    for field in ('last','question','goal'):
+        if getattr(a,field):
+            d[field]=getattr(a,field)
+    if a.rejoin or a.finish is not None:
+        d.pop('return_to',None)
     for key in ('resume','case','next','return_to'):
         value=getattr(a,key)
         if value is not None: d[key]=value
@@ -78,6 +102,7 @@ def checkpoint(d,a):
 
 def brief(d,a):
     print(CORE.read_text('utf-8-sig').strip())
+    example(d,a)
     route=d['route']
     n=a.chapter if a.chapter is not None else next((i for i,x in enumerate(route) if x not in d['done']),len(route))
     if not 0<=n<=len(route): raise ValueError('章节号越界')
@@ -85,7 +110,8 @@ def brief(d,a):
     print(d['title'],d.get('status','核对备课状态'),f'第{n}章' if n<len(route) else '',title)
     profile=home.read(home.PROFILE,{})
     print('基础', ' '.join(k+'='+profile.get(k,'未选') for k in d['requires']))
-    for key,label in [('resume','断点'),('next','下一步'),('case','沿用'),('return_to','插问后回到')]:
+    for key,label in [('case','沿用案例'),('last','刚讲到'),('question','留下的问题'),
+                      ('goal','带学生发现'),('return_to','插问后回到')]:
         if d.get(key): print(label,d[key])
     for key,label in [('weak','薄弱'),('pending','待回讲')]:
         items=d.get(key,[])
@@ -93,6 +119,9 @@ def brief(d,a):
             print(label,'；'.join(items if a.all else items[-4:]))
             if not a.all and len(items)>4: print('另有',len(items)-4,'项，加 --all')
     if a.all or n==0: print('路线',' / '.join(route))
+    print('以下仅供教师核对，勿按此顺序或逐页朗读')
+    for key in ('resume','next'):
+        if d.get(key): print(d[key])
     for item in d.get('map',[]):
         if not a.all and item.get('chapter')!=title: continue
         ref=item['ref']+' · '+item['topic']
@@ -106,7 +135,9 @@ def main():
     p.add_argument('id')
     p.add_argument('query',nargs='?')
     for key in ('chapter','finish'): p.add_argument('--'+key,type=int)
-    for key in ('case','resume','return-to','next','pdf','span'): p.add_argument('--'+key)
+    for key in ('case','resume','return-to','next','pdf','span','last','question','goal'): p.add_argument('--'+key)
+    p.add_argument('--mode',choices=MODES)
+    p.add_argument('--rejoin',action='store_true')
     for key in ('weak','understood','defer','resolved','cover'): p.add_argument('--'+key,action='append',default=[])
     p.add_argument('--all',action='store_true')
     a=p.parse_args()
@@ -115,7 +146,14 @@ def main():
     if a.action=='save': return checkpoint(d,a)
     if a.action=='turn':
         brief(d,a)
-        if not d.get('source'): return
+        try:
+            return materials(d,a)
+        finally:
+            finish_turn()
+    return materials(d,a)
+
+def materials(d,a):
+    if a.action=='turn' and not d.get('source'): return
     cache=home.ROOT/'pdf-cache'/a.id
     files=scan(d)
     if a.action=='index': return build(cache,files)
