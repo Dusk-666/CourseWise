@@ -1,36 +1,64 @@
-# CourseWise
+# Lyceum · 大学课程精讲
 
-**[下载 1.0.0 正式版](https://github.com/Dusk-666/CourseWise/releases/download/1.0.0/CourseWise-1.0.0.zip)** · [发布说明](https://github.com/Dusk-666/CourseWise/releases/tag/1.0.0)
+> *Let Athens whisper.*<br>
+> 让雅典低语。
 
-CourseWise 是一款面向大学生的个性化 AI 讲课 Skill。它能够自主阅读课程资料，重新规划教学顺序，从整体框架出发，通过生活案例、中英双语术语、公式推导和交互式可视化，循序渐进地讲解整门课程。  支持个性化基础评估、跨课程学习记忆、学习进度追踪和薄弱知识点记录。严格遵循课件范围与教学深度，兼顾知识理解和期末备考，让复杂的大学课程变得清晰、生动、容易理解。
+把课件交给 Codex，选一个 Week 或 Block，Lyceum 会在一条回复里把这一单元讲完。你可以随时插问，课后直接在对话里做闭卷题、看批改、练变式。
 
-## 从上次的问题接着讲
+**最好搭配6.3astra使用**
 
-老师会记下上次讲到的结果、留下的问题和下一步目标。比如刚用五套房子比较完两种估价方法，下一次就可以从“为什么每套房统一加 10 万元，整体反而猜得更准？”继续。页码留给备课核对。
+[下载 Lyceum.zip](https://github.com/Dusk-666/CourseWise/releases/download/2.0.0/Lyceum.zip) · [查看 2.0.0 发布说明](https://github.com/Dusk-666/CourseWise/releases/tag/2.0.0) · [阅读技能规则](lyceum/SKILL.md)
 
-每轮根据场景读一份完整范课，参考[公式课](teach-course/references/class-math.md)、[概念课](teach-course/references/class-concepts.md)或[插问与纠错](teach-course/references/class-dialogue.md)。上次没答完的问题会留在待回讲清单。示范用于保持讲述风格，不会写入个人学习记录。
+## 从一句话开始
 
-为保留原有下载链接，Beta 1、Beta 2 沿用历史标签 `v1.0.0`、`v1.1.0`。首个正式版标签为 `1.0.0`。
+把课程的 PDF、PPT、实验讲义和可用的往年卷放在 Codex 能读取的目录里。打开该目录，告诉 Lyceum 这次想学什么。
 
-## 安装与使用
+> Let Athens whisper. 给我讲云计算 Week 2，结合往年卷讲清 CUDA 和子网划分。
 
-可从 [最新发布页](https://github.com/Dusk-666/CourseWise/releases/latest) 下载 CourseWise 安装包。升级时替换原来的 `teach-course` 文件夹，默认位置的学习档案可继续使用。
+在同一段对话里，单独说 **Let Athens whisper.** 就能续课。上次讲到一半会接回原处，已经讲完一周就进入下一周。没答完的题可以留到以后。也可以直接用技能名指定范围。
 
+> $lyceum 从头讲机器学习 Block 1。我会算平均数，但没学过矩阵。
 
-需要 Codex 和 Python 3.10 或更高版本。将仓库中的 `teach-course` 文件夹复制到用户目录下的 `.codex/skills/`，保留目录结构。用同一 Python 环境安装 PDF 解析依赖。
+## 一堂课怎么讲
 
-```sh
-python -m pip install pypdf
-```
+假设一台电脑处理全校成绩需要 100 分钟，其中 20 分钟必须依次完成。给你 5 个处理器，能在 20 分钟内做完吗？
 
-Windows 可将 `python` 换成 `py`。在 Codex 新会话中输入以下请求，将路径换成自己的课程目录。
+能分给五个处理器的只有剩下的 80 分钟。因此总时间是 **20 + 80 ÷ 5 = 36 分钟**，加速比（Speedup）约为 **2.78 倍**。哪怕并行部分瞬间完成，那 20 分钟还在，速度最多提高到原来的 5 倍。
 
-> 使用 $teach-course 带我学习「课程目录完整路径」里的课程。先打开学习主页，再从十分钟以内的课程导览开始。
+接下来可以换个方向考你。如果希望加速比超过 5 倍，应该先改进哪一部分？为什么？
 
-在主页选择基础水平并保存，回到聊天说“继续”。下次可直接说“使用 $teach-course 继续学习机器学习”。主页闲置两小时后会关闭本地服务，重新打开即可。
+Lyceum 会按课件核对知识点，用中文讲原理，保留英文术语和答题关键词。公式会推导并代入数字，代码会追踪执行过程，架构图会说明每个组件和箭头的作用。遇到真题会区分官方评分点、复习建议和自拟题。资料缺页或无法读取时，会标明未核实的范围。
 
-## 本地数据
+## 复习和批改
 
-基础自评在同一用户的课程之间共享，学习进度和薄弱点按课程独立保存。档案与 PDF 文字缓存默认保存在用户目录下的 `.teach-course`，可通过环境变量 `TEACH_COURSE_HOME` 更改。请勿将个人档案、课件和缓存提交到公共仓库。授课时选取的资料会进入当前 AI 会话。
+每个完整单元结尾都有知识树、考试优先级、必背英文关键词、公式或判断步骤，以及按主题分组的闭卷题。可以分批回答。
 
-[教学规则](teach-course/SKILL.md) · [每轮提醒](teach-course/references/core.md) · [课程档案](teach-course/references/home.md)
+| 你遇到的情况 | 可以这样说 |
+| --- | --- |
+| 能认出术语，合上书就忘 | 先让我默写关键词，答完再给提示。 |
+| 会套公式，换数字就卡住 | 把刚才的已知量和未知量对调，再考我一次。 |
+| 只想看自己漏掉的分 | 按评分点批改，区分概念、拼写和计算错误。 |
+| 想复习上一周 | 把上次答错的两题穿插到这周的测试里。 |
+
+批改会区分正确、部分正确、明确不会和未作答。跳过的题不算错，听过的内容也不会自动算作掌握。
+
+## 安装到 Codex
+
+1. 下载并解压 [Lyceum.zip](https://github.com/Dusk-666/CourseWise/releases/download/2.0.0/Lyceum.zip)。从源码安装时，直接复制仓库里的 `lyceum` 文件夹。
+2. 将整个 `lyceum` 文件夹放入用户技能目录。下表列出安装后应能直接找到的文件，避免多套一层同名目录。
+3. 打开 Codex 新会话，输入 `$lyceum` 并指定课程。识别到技能后即可使用英文口令。
+
+| 系统 | 检查路径 |
+| --- | --- |
+| Windows | `%USERPROFILE%\.codex\skills\lyceum\SKILL.md` |
+| macOS / Linux | `~/.codex/skills/lyceum/SKILL.md` |
+
+## 从 CourseWise 1.x 升级
+
+GitHub 仓库仍叫 CourseWise。2.0.0 的技能目录和调用名已改为 `lyceum` 和 `$lyceum`。如果装过 `teach-course`，建议将旧技能目录移出技能搜索路径，避免两个版本同时响应。若工作区的 AGENTS.md 仍要求运行旧版建档脚本，请同步更新这条规则。
+
+**授课期间只读资料，进度和错题只留在当前可见对话。** 无需启动学习主页或运行随包保留的旧脚本。新版不会生成教材、缓存或学习档案，也不会读取或删除旧档案。换到没有上下文的新对话时，告诉它课程名、上次讲到的单元和想复习的内容即可。
+
+授课所用资料会进入当前 AI 会话。请只提供你有权使用的材料，避免把个人档案、课件和试卷提交到公共仓库。
+
+需要旧版学习主页或本地进度功能时，可查看 [CourseWise 1.0.0](https://github.com/Dusk-666/CourseWise/releases/tag/1.0.0)。

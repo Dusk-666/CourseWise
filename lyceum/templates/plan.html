@@ -1,0 +1,128 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>每日自学计划</title>
+<style>__STYLE__
+main{margin:0}article,footer{width:min(91%,780px)}.daynav{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;padding:14px 0}.daynav button{min-width:35px;background:var(--bg);font-size:14px;padding:6px}.daynav .active,.primary{background:var(--accent);color:white}.unit{display:flex;align-items:center;gap:14px;border-top:1px solid var(--line);padding:19px 0}.unit>div{flex:1}.unit strong{display:block;font-size:1.05em}.unit small{margin:0}.unit input{width:20px;height:20px;accent-color:var(--accent)}#body .unit p{font-size:.86em;color:var(--sub);margin:.3em 0 0}.daynav .done{box-shadow:inset 0 -3px #72a88e}header{padding:9px 4%}.tools{flex-wrap:wrap}article{padding-top:20px}#status{text-align:center}button{line-height:1.6}details.extra{margin:20px 0;border-top:1px solid var(--line);padding:12px 0}details.extra>summary{color:var(--accent)}@media(max-width:600px){.unit{gap:7px}.unit button{font-size:14px}.unit strong{font-size:16px}.daynav button{width:12%}header{flex-wrap:wrap}.tools{font-size:13px}.unit small{font-size:12px}}
+
+main{padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+html{scroll-padding-bottom:calc(94px + env(safe-area-inset-bottom));scrollbar-gutter:stable}
+footer{position:fixed;bottom:0;left:0;right:0;width:auto;z-index:3;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px;background:var(--paper);border-top:1px solid var(--line);padding:12px max(4%,calc((100% - 0px - 740px)/2)) calc(12px + env(safe-area-inset-bottom));margin:0}
+footer button{height:46px;width:148px;white-space:nowrap;padding:0 5px;font-size:15px}
+footer #prev{grid-column:1;justify-self:start}
+footer #next{grid-column:3;justify-self:end}
+footer label{grid-column:2}
+@media(max-width:930px){footer{left:0;padding-inline:4%}}
+@media(max-width:520px){footer{padding-inline:8px}footer button{width:min(30vw,128px);font-size:13px}footer label{white-space:nowrap}#jump{width:38px;padding-inline:1px}}
+
+#lookup{font-size:16px}#lookup h2{font-size:20px;margin-top:0}#lookup details{border-bottom:1px solid var(--line);padding:10px 0}#lookup button:not([hidden]){display:block;text-align:left;width:100%}#lookup small{margin:0}#filter{width:100%;border:1px solid var(--line);background:var(--bg);padding:10px;border-radius:9px;margin:0 auto 10px}#lookup #close{float:right;width:auto}.strip{display:flex;gap:3px;margin-bottom:16px}.strip div{padding:6px 0;background:var(--mint);color:var(--accent);text-align:center;font-size:12px;border-radius:6px}.strip b{display:block;font-size:14px}.strip div:nth-child(2){background:#e7ebe8;color:#425950}.strip div:nth-child(3){background:#f6e9d3;color:#80592b}.daynav:empty{display:none}#status{margin-bottom:8px}#label{line-height:1.65}#origin{margin:10px 0}#detailsBtn{grid-column:2;grid-row:1;width:auto;font-size:14px}#next,#prev{grid-row:1}#body .unit{padding:14px 0}#body p{overflow-wrap:anywhere}.ref{font-size:.77em}#body .meta{font-size:14px}#body #lookupRef{padding:0}#body .side{font-size:15px;color:var(--accent);margin-bottom:8px}#body .unit small{color:var(--accent)}#body .tasktime{color:var(--accent)}
+@media(max-width:600px){#detailsBtn{font-size:13px;padding-inline:6px}#body .unit p{font-size:13px}#status{font-size:12px}header button{padding:5px 7px}.strip b{font-size:12px}.strip div{font-size:11px}.strip div:last-child{min-width:45px}}
+</style>
+<main><header><a href="从这里开始.html">← 完整书架</a><button id="home">每日安排</button><button id="outline">专题检索</button><button id="scope">覆盖清单</button><div class="tools"><button id="down">字−</button><button id="up">字＋</button><select id="tone" aria-label="纸色"><option>暖白</option><option>淡绿</option><option>浅灰</option></select></div></header><div class="track"><div id="progress"></div></div>
+<article><div id="status" class="meta"></div><div id="days" class="daynav"></div><div id="label" class="meta"></div><h1></h1><div id="body"></div><div id="origin" class="meta"></div></article>
+<footer><button id="prev"></button><button id="detailsBtn">本节目录</button><button id="next" class="primary"></button></footer></main><dialog id="lookup"><button id="close" onclick="this.closest('dialog').close()">关闭</button><div id="mapbody"></div></dialog>
+<script>
+const plan=__PLAN__,D=plan.days,key='coursewise-schedule-'+plan.id,$=id=>document.getElementById(id),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+let state={day:0,done:{},at:{},tone:0,sz:18},u=-1
+try{Object.assign(state,JSON.parse(localStorage.getItem(key))||{})}catch{}
+if(!D[state.day])state.day=0
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{$('origin').textContent='此浏览器不允许保存进度，请记下天数和单元。'}}
+__SHARED__
+__LABS__
+const id=(i,j)=>i+'-'+j
+function done(i){return D[i].every((t,j)=>state.done[id(i,j)])}
+function display(title,txt,lbl){
+ document.querySelector('h1').textContent=title;$('label').textContent=lbl;$('body').innerHTML=txt
+ let count=D.filter((x,i)=>done(i)).length
+ $('status').textContent=plan.title+'　 /　已完成 '+count+' 天，共 '+D.length+' 天'
+ $('progress').style.width=count/D.length*100+'%';$('origin').textContent='';save();window.scrollTo(0,0)
+}
+function arrows(a,fa,b,fb){for(let [n,t,f] of [['prev',a,fa],['next',b,fb]]){$(n).textContent=t;$(n).onclick=f;$(n).disabled=!f}}
+function mark(j,on){state.done[id(state.day,j)]=on;dashboard(state.day)}
+function dashboard(i){
+ $('detailsBtn').hidden=true;u=-1;state.day=i;let ts=D[i],j=ts.findIndex((x,k)=>!state.done[id(i,k)])
+ $('days').innerHTML=D.map((_,n)=>'<button aria-label="第 '+(n+1)+' 天" class="'+(i===n?'active ':'')+(done(n)?'done':'')+'" onclick="dashboard('+n+')">'+(n+1)+'</button>').join('')
+ let minutes=ts.reduce((a,b)=>a+b.minutes,0),left=ts.reduce((a,b,n)=>a+(state.done[id(i,n)]?0:b.minutes),0)
+ let cards=ts.map((t,n)=>{let k=id(i,n);return '<section class="unit"><input type="checkbox" aria-label="完成'+esc(t.title)+'" '+(state.done[k]?'checked':'')+' onchange="mark('+n+',this.checked)"><div><small>'+esc(t.course)+'　 /　'+t.minutes+' 分钟</small><strong>'+esc(t.title)+'</strong><p>'+esc(t.hint)+'</p></div><button onclick="read('+n+')" class="'+(n===j?'primary':'')+'">'+(state.done[k]?'回看':state.at[k]?'继续':'打开')+' →</button></section>'}).join('')
+ display('第 '+(i+1)+' 天　'+(j<0?'今天的任务已完成':plan.labels[i]),summary(ts)+cards+'<p class="meta">时间条从 0:00 起累计，不含休息。按实际完成情况勾选，进度保存在当前浏览器。</p>',minutes+' 分钟计划　 /　未勾选 '+left+' 分钟')
+ arrows('← 前一天',i?()=>dashboard(i-1):null,'后一天 →',i<D.length-1?()=>dashboard(i+1):null)
+}
+function read(j,p){
+ u=j;let i=state.day,t=D[i][j],k=id(i,j),pages=t.pages
+ p=Math.min(p??state.at[k]??0,pages.length);state.at[k]=p;$('detailsBtn').hidden=!pages.length
+ $('days').innerHTML=''
+ let end=p===pages.length,x=pages[p],label='第 '+(i+1)+' 天　 /　'+t.course+'　 /　'+t.minutes+' 分钟'
+ if(end){
+  display(t.title,'<p class="meta">'+esc(t.hint)+'</p><p>'+esc(t.question)+'</p><details class="quiz"><summary>做完后核对思路</summary><p>'+esc(t.answer)+'</p></details><h3>合上资料再说一遍</h3><p>'+esc(t.recall)+'</p>',label+'　 /　练习与订正')
+ }else{
+  let content=x.blocks.map(block).join('')
+  if(x.group)label+='　 /　'+x.group
+  if(x.until)content='<div class="side">读到这里约用 '+x.until+' / '+t.read+' 分钟</div>'+content
+  if(x.more?.length)content+='<details class="extra"><summary>继续看这一节的细节（选读）</summary>'+x.more.map(b=>b.map(block).join('')).join('<hr>')+'</details>'
+  display(x.title,content,label+'　 /　'+(p+1)+' / '+pages.length)
+  let l=x.blocks.find(b=>b[0]==='lab');if(l)lab(l[1])
+  $('origin').innerHTML=!x.ref?'新编例讲':('<a target="_blank" href="'+encodeURIComponent(t.course)+'.html#p'+x.ref+'">查看完整教材第 '+x.ref+' 页 ↗</a>')
+ }
+ arrows(p?'← 上一页':'← 当天安排',()=>p?read(j,p-1):dashboard(i),end?'完成并返回 ✓':p+1===pages.length?'去练习 →':'下一页 →',()=>end?mark(j,true):read(j,p+1))
+}
+$('home').onclick=()=>dashboard(state.day)
+document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.target.matches('input,select,summary'))return;if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight'&&!$('next').textContent.includes('完成'))$('next').click()})
+const dialog=$('lookup')
+function jumpTo(i,j,k){dialog.close();state.day=i;read(j,k)}
+function openMap(mode){
+ let buf=[]
+ if(mode===2){
+  buf=['<h2>阅读量与材料核对</h2><p>按单元估算精读与动手时间。按每分钟约 155 个中文等效字估算，拉丁字符按 0.53 个字计。公式、表格、交互和停顿另计。每天的时长是预算，遇到陌生推导可能超时。</p><p>清单核对的是现有教材的入门与补充两卷。课件按文件提取文字并做了主题对照，尚未逐页人工核对图像和公式。旧版 PPT 与 Word 只统计文件。密码学限于原理、应用和防护。习题库和复习卷保留在书架中供查阅。</p>']
+  if(D[0][0].chars)buf.push('<label for="pace">试算阅读速度（中文等效字 / 分钟）</label><input type="range" min="75" max="220" step="5" id="pace" value="155" style="width:100%;accent-color:var(--accent)"><div id="prediction" class="tip"></div>')
+  for(let [n,files,core,extra] of plan.manifest){
+   const set=new Set(D.flatMap(day=>day.filter(t=>t.course===n).flatMap(t=>t.pages.flatMap(p=>p.refs))))
+   buf.push('<details><summary>'+esc(n)+'　'+set.size+' / '+(core+extra)+' 个原书短页</summary><p>入门 '+core+' 页，补充 '+extra+' 页。共 '+files.length+' 份原始材料。</p>'+files.map(([f,c,s])=>'<p class="meta">'+esc(f)+(c?'　'+c+' 页'+(s?'，其中 '+s+' 页文字少，需对照图示':''):'　全文提取，未按页计数')+'</p>').join('')+'</details>')
+  }
+ }else{
+  buf.push('<h2>'+(mode?'本单元目录':'14 天安排与专题检索')+'</h2><input type="search" id="filter" placeholder="输入章节或知识点，例如 页表、ADC" aria-label="检索所有教学内容">')
+  D.forEach((day,i)=>day.forEach((t,j)=>{
+   if(mode&&(i!==state.day||j!==u))return
+   let arr=[],last=''
+   t.pages.forEach((p,k)=>{
+    let z=p.group+' '+p.title
+    if(z!==last)arr.push({title:p.title,group:p.group,k,search:''})
+    arr[arr.length-1].search+=JSON.stringify(p.blocks).toLowerCase()
+    last=z
+   })
+   arr.push({title:t.pages.length?'练习与订正':t.title,group:'',k:t.pages.length,search:t.question.toLowerCase()})
+   buf.push('<details class="dayitem" '+(mode?'open':'')+'><summary>第 '+(i+1)+' 天　'+esc(t.course)+'　'+esc(t.title)+' · '+t.minutes+' 分钟</summary>'+arr.map((a,r)=>'<button data-pos="'+i+','+j+','+a.k+','+(arr[r+1]?.k??a.k+1)+'" onclick="jumpTo('+i+','+j+','+a.k+')">'+(a.group?'<small>'+esc(a.group)+'</small><br>':'')+esc(a.title)+'</button>').join('')+'</details>')
+  }))
+ }
+ $('mapbody').innerHTML=buf.join('')
+ dialog.showModal();dialog.scrollTop=0
+ if($('pace')){
+  const pace=$('pace')
+  pace.oninput=()=>{
+   const tasks=D.flat(),mins=tasks.reduce((v,t)=>v+t.minutes+(t.chars?Math.max(0,t.estimate+t.chars*(1/Number(pace.value)-1/155)-t.read):0),0)
+   const base=plan.minutes*D.length,extra=Math.ceil((mins-base)/60*10)/10
+   $('prediction').textContent=pace.value+' 字/分钟，按原有练习时间预计共 '+(base/60+extra).toFixed(1)+' 小时。'+(extra>0?'额外约 '+extra+' 小时，按每天 '+plan.minutes/60+' 小时约需 '+Math.ceil(mins/plan.minutes)+' 天。':'在计划预算内。')+' 试算不改变排课。'
+  };pace.oninput()
+ }
+ if(mode!==2)$('filter').oninput=e=>{
+  let q=e.target.value.trim().toLowerCase()
+  for(let d of document.querySelectorAll('.dayitem')){
+   let has=false
+   for(let b of d.querySelectorAll('button')){
+    let [i,j,k,end]=b.dataset.pos.split(',').map(Number),t=D[i][j]
+    let ok=!q||(t.course+t.title+b.textContent+JSON.stringify(k===t.pages.length?t.question:t.pages.slice(k,end))).toLowerCase().includes(q)
+    b.hidden=!ok;has=has||ok
+   }
+   d.open=!!q||mode;d.hidden=!has
+  }
+ }
+}
+$('outline').onclick=()=>openMap(0)
+$('detailsBtn').onclick=()=>openMap(1)
+$('scope').onclick=()=>openMap(2)
+function summary(ts){
+ let cumulative=0
+ return '<div class="strip">'+ts.map((t,j)=>{let f=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0'),s=f(cumulative);cumulative+=t.minutes;return '<div style="flex:'+t.minutes+'" title="'+esc(t.title)+'">'+s+'<b>'+t.minutes+' 分</b></div>'}).join('')+'</div>'
+}
+
+
+$('scope').hidden=!plan.manifest;settings();dashboard(state.day)
+__TIME__
+installSchedule(D.flatMap((day,i)=>day.map((t,j)=>({title:t.course+' · '+t.title,minutes:t.minutes,done:()=>state.done[id(i,j)],open:()=>{state.day=i;read(j)}}))),{days:D.length,minutes:plan.minutes},()=>dashboard(state.day))
+</script></html>

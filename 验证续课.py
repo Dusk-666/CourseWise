@@ -2,7 +2,7 @@ from pathlib import Path
 import os, tempfile, subprocess, sys, json
 
 base=Path(__file__).resolve().parent
-script=Path(sys.argv[1]) if len(sys.argv)>1 else base/'teach-course'/'scripts'
+script=Path(sys.argv[1]) if len(sys.argv)>1 else base/'lyceum'/'scripts'
 from pypdf import PdfWriter
 from pypdf.generic import DictionaryObject, NameObject, DecodedStreamObject
 

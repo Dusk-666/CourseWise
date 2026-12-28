@@ -1,6 +1,6 @@
 const {chromium}=require('playwright'),fs=require('fs'),os=require('os'),path=require('path'),assert=require('assert'),cp=require('child_process');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'course-check-'));
-const run=(...args)=>cp.execFileSync('py',['teach-course/scripts/home.py',...args],{encoding:'utf8',env:{...process.env,TEACH_COURSE_HOME:dir}}).trim()
+const run=(...args)=>cp.execFileSync('py',['lyceum/scripts/home.py',...args],{encoding:'utf8',env:{...process.env,TEACH_COURSE_HOME:dir}}).trim()
 function put(id,data){let f=path.join(dir,'input.json');fs.writeFileSync(f,JSON.stringify(data));run('put',id,f)}
 const sample={title:'机器学习',route:['导览','估算价格'],requires:{'高等数学':'曲线','线性代数':'矩阵'}}
 put('ml',sample)

@@ -1,0 +1,109 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>__NAME__ · 林间自习室</title>
+<style>
+*{box-sizing:border-box} :root{--paper:#fcfaf3;--bg:#f1f2e9;--line:#daded2;--ink:#2e3935;--sub:#647168;--accent:#23695d;--mint:#e0eee5;--size:18px;color-scheme:light}
+body{margin:0;color:var(--ink);font:15px/1.65 'Microsoft YaHei UI',sans-serif;background:var(--paper)}
+button,input,select{font:inherit;color:inherit}button,a,select{cursor:pointer}a{color:var(--accent);text-decoration:none}button,select{background:none;border:0;padding:7px 11px;border-radius:9px}button:hover,select:hover,a:hover{color:var(--accent);background:var(--mint)}button:disabled{opacity:.4;cursor:default}button:focus-visible,summary:focus-visible{outline:2px solid var(--accent)}
+aside{position:fixed;inset:0 auto 0 0;width:304px;background:var(--bg);padding:23px 17px 12px;display:flex;flex-direction:column;z-index:4;border-right:1px solid var(--line)}aside h2{font-size:24px;margin:16px 6px 0;letter-spacing:.04em}small,.meta{color:var(--sub);font-size:13px}small{margin-left:7px;letter-spacing:.09em}#find{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--paper);margin:20px 0 12px;outline-color:var(--accent)}
+#tabs{display:flex;justify-content:space-between;padding-bottom:11px;border-bottom:1px solid var(--line)}#tabs button{font-size:14px;padding:6px 13px}.active,.on{background:var(--mint);color:var(--accent);font-weight:650}
+#toc{flex:1;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding-top:9px}
+#toc button{width:100%;text-align:left;display:block;line-height:1.55;font-size:14px;overflow-wrap:anywhere}#toc summary{cursor:pointer;font-weight:600;padding:10px 5px;font-size:14px;line-height:1.65}#toc details{border-bottom:1px solid var(--line);padding:3px 0}#toc details button{padding-left:18px;color:var(--sub)}#toc .on{color:var(--accent)}
+main{margin-left:304px}header,footer,.bar{display:flex;align-items:center;justify-content:space-between;gap:6px}header{padding:12px 4%;min-height:64px;border-bottom:1px solid var(--line);font-size:14px}.tools{display:flex;align-items:center}.tools button{padding:7px 10px}article,footer{width:min(91%,740px);margin:0 auto}article{padding:clamp(22px,5vh,54px) 0 20px}h1{font:700 clamp(25px,2.3vw,33px)/1.45 'Songti SC',SimSun,serif;margin:9px 0 25px;letter-spacing:.01em;overflow-wrap:anywhere}
+#body{font-size:var(--size);line-height:1.92;overflow-wrap:anywhere}p{margin:0 0 .88em;white-space:pre-wrap}h3{font-size:1.05em;margin:15px 0 8px;color:var(--accent)}.tip,.warn,.eq,.lab,.quiz,.flow{padding:14px 20px;border-radius:12px;background:var(--bg);margin:16px 0}.eq{font:1.08em/1.7 Cambria,'Cambria Math','Microsoft YaHei',serif;text-align:center;color:var(--accent);font-variant-numeric:tabular-nums}.warn{background:#f7eddc;color:#704920}.tip,.quiz{background:var(--mint)}.ref,#origin{font-size:.79em;color:var(--sub)}.code{font: .91em/1.6 Consolas,monospace;background:var(--bg);padding:3px 14px;margin:0}.quiz summary,summary{cursor:pointer}.quiz p{margin:12px 0 0}.flow{display:flex;justify-content:space-evenly;flex-wrap:wrap;align-items:center;color:var(--accent);font-size:.93em;font-weight:600;gap:8px}.flow b{font-weight:400;color:#80988b}
+table{border-collapse:collapse;min-width:100%;font-size:.88em;line-height:1.65}th,td{padding:9px 12px;border:1px solid var(--line);text-align:left;min-width:5em;white-space:pre-line;overflow-wrap:normal;word-break:normal}th{background:var(--mint)}tr:nth-child(odd) td{background:var(--bg)}.wrap{overflow:auto;margin:15px 0}
+footer{padding:16px 0 42px;border-top:1px solid var(--line)}footer button{border:1px solid var(--line);padding:10px 18px}#next{background:var(--accent);color:var(--paper)}#jump{width:54px;border:1px solid var(--line);background:transparent;text-align:center;border-radius:6px;padding:5px;appearance:textfield}#jump::-webkit-inner-spin-button{appearance:none}
+.track{height:3px;background:var(--bg)}#progress{height:100%;background:var(--accent)}.lab{padding:18px 22px;margin-bottom:20px}.lab input{accent-color:var(--accent);width:100%;cursor:pointer}.lab svg{width:100%;max-height:200px;display:block}.lab strong,.quiz summary{color:var(--accent)}.lab p{margin:6px 0}.lab button{background:var(--paper);border:1px solid var(--line);margin:4px}.lab .selected{background:var(--accent);color:white}.lab span{display:inline-block;text-align:center;padding:5px 0;background:#b5d6c9}.lab span+span{background:#edd3a3}dialog{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:25px;width:min(92%,650px);max-height:80vh}dialog a{display:block;padding:6px;overflow-wrap:anywhere}dialog::backdrop{background:#273b3445}#menu,#hide{display:none}
+@media(max-width:930px){main{margin:0}aside{display:none;width:min(92vw,340px);box-shadow:10px 0 45px #273b3426}body.open aside{display:flex}#menu,#hide{display:block}header{padding:10px 2%}.wide{display:none}.tools button{padding:6px}#body{line-height:1.85}footer button{padding:8px 11px}.lab,.flow{padding:12px}.meta{font-size:12px}}
+
+main{padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+html{scroll-padding-bottom:calc(94px + env(safe-area-inset-bottom));scrollbar-gutter:stable}
+footer{position:fixed;bottom:0;left:304px;right:0;width:auto;z-index:3;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px;background:var(--paper);border-top:1px solid var(--line);padding:12px max(4%,calc((100% - 304px - 740px)/2)) calc(12px + env(safe-area-inset-bottom));margin:0}
+footer button{height:46px;width:148px;white-space:nowrap;padding:0 5px;font-size:15px}
+footer #prev{grid-column:1;justify-self:start}
+footer #next{grid-column:3;justify-self:end}
+footer label{grid-column:2}
+@media(max-width:930px){footer{left:0;padding-inline:4%}}
+@media(max-width:520px){footer{padding-inline:8px}footer button{width:min(30vw,128px);font-size:13px}footer label{white-space:nowrap}#jump{width:38px;padding-inline:1px}}
+</style>
+<aside><div class="bar"><a href="从这里开始.html">←　五门课书架</a><button id="hide">收起</button></div><h2>__NAME__</h2><small id="en"></small><input id="find" type="search" placeholder="搜索本课全部内容" aria-label="全文搜索"><div id="tabs"></div><nav id="toc"></nav><button id="source">教材来源与范围</button></aside>
+<main><header><div class="bar"><button id="menu">☰ 目录</button><span class="wide" id="place"></span></div><div class="tools"><button id="down">字−</button><button id="up">字＋</button><select aria-label="纸色" id="tone"><option>暖白</option><option>淡绿</option><option>浅灰</option></select><button id="star">☆ 收藏</button><button id="marks">书签</button></div></header>
+<div class="track"><div id="progress"></div></div>
+<article><div id="crumb" class="meta"></div><h1></h1><div id="body"></div><div id="origin"></div><div id="related"></div></article>
+<footer><button id="prev">← 上一页</button><label class="meta"><input id="jump" type="number" min="1" aria-label="跳页"> / <span id="total"></span></label><button id="next">下一页 →</button></footer></main>
+<dialog id="modal"><div class="bar"><h2 id="caption"></h2><button onclick="this.closest('dialog').close()">关闭</button></div><div id="info"></div></dialog>
+<script>
+const data=__DATA__, $=id=>document.getElementById(id), esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'), vols=['入门','补充','练习','复习'], all=[],groups=[],key='reading-v2-'+data.id
+function get(){try{return JSON.parse(localStorage.getItem(key))||{}}catch{return {}}}
+let state={at:0,sz:18,tone:0,marks:[],...get()},v=0
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{$('origin').textContent+=' · 浏览器未允许保存进度'}}
+data.vols.forEach((vol,i)=>groups.push(vol.map(([ch,pages])=>({ch,ids:pages.map(([t,a,src,n,answer])=>all.push({t,a,src,n,answer,ch,i,search:[ch,t,JSON.stringify(a)].join(' ').toLowerCase()})-1)}))))
+$('en').textContent=data.id+'   /   '+data.en
+function link(id,short=false){let p=all[id];return '<button class="'+(id===state.at?'on':'')+'" onclick="go('+id+')">'+esc((short?'':vols[p.i]+' · ')+p.t)+(p.n>1?'  · '+p.n:'')+'</button>'}
+function toc(scroll=false){
+ $('tabs').innerHTML=vols.map((t,i)=>'<button class="'+(v===i?'active':'')+'" onclick="choose('+i+')">'+t+'</button>').join('')
+ let q=$('find').value.trim().toLowerCase()
+ if(q){let a=all.map((p,i)=>p.search.includes(q)?i:-1).filter(i=>i>=0);$('toc').innerHTML='<small>'+a.length+' 页匹配</small>'+a.map(i=>link(i)).join('');return}
+ $('toc').innerHTML=groups[v].map(g=>'<details '+(g.ids.includes(state.at)?'open':'')+'><summary>'+esc(g.ch)+'</summary>'+g.ids.map(id=>link(id,true)).join('')+'</details>').join('')
+ if(scroll){let a=document.querySelector('#toc .on');if(a)$('toc').scrollTop=Math.max(0,a.offsetTop-$('toc').offsetTop-80)}
+}
+function choose(i){$('find').value='';go(groups[i][0].ids[0])}
+function inline(s){return esc(s).replace(/([A-Za-zα-ω0-9)])\^([0-9]+|[a-zA-Z])(?![\w])/g,'$1<sup>$2</sup>').replace(/([A-Za-zα-ω])_([0-9]+|[ijknt])(?![\w])/g,'$1<sub>$2</sub>')}
+function block([k,t,x]){
+ if(k==='table')return '<div class="wrap"><table>'+t.map((r,i)=>'<tr>'+r.map(c=>i?'<td>'+esc(c)+'</td>':'<th>'+esc(c)+'</th>').join('')+'</tr>').join('')+'</table></div>'
+ if(k==='flow')return '<div class="flow">'+t.map(y=>'<span>'+esc(y)+'</span>').join('<b>→</b>')+'</div>'
+ if(k==='q')return '<details class="quiz"><summary>'+esc(t)+'</summary><p>'+esc(x)+'</p></details>'
+ if(k==='lab')return '<div class="lab" id="lab"></div>'
+ if(k==='h')return '<h3>'+esc(t)+'</h3>'
+ return '<p class="'+k+'">'+(k==='eq'?inline(t):esc(t))+'</p>'
+}
+function go(i){
+ if(!Number.isInteger(i)||!all[i])return
+ state.at=i;let p=all[i];v=p.i;document.body.classList.remove('open');$('find').value='';$('modal').close()
+ $('place').textContent=data.name+'　/　'+vols[v];$('crumb').textContent=vols[v]+'　 /　'+p.ch+(p.n>1?'　·　续 '+p.n:'')
+ document.querySelector('h1').textContent=(p.t===p.ch&&p.n>1?'接着看 · ':'')+p.t
+ let controls='',content=p.a.map(block).join('')
+ if(v===2&&p.ch.startsWith('Q')){
+ let ids=groups[2].find(g=>g.ch===p.ch).ids, qs=ids.map(j=>all[j]).filter(z=>z.t===p.ch||z.t==='题目对照')
+ let anchor=ids.find(j=>all[j].answer)
+ $('origin').innerHTML=''
+ if(qs.length)controls='<div class="bar" style="font-size:14px;margin:0 0 12px"><button id="promptView">查看完整题干</button>'+(anchor!==undefined&&!p.answer?'<button onclick="go('+anchor+')">定位到解析 →</button>':'')+'</div>'
+ }
+ $('body').innerHTML=controls+(p.answer?'<details class="quiz"><summary>先自己试一遍，再展开本页解析</summary>'+content+'</details>':content)
+ $('origin').textContent=p.src==='新编导读'?'':p.src.replace('.docx','').replaceAll('_',' · ')
+ if($('promptView'))$('promptView').onclick=()=>show('题干对照',groups[2].find(g=>g.ch===p.ch).ids.map(j=>all[j]).filter(z=>z.t===p.ch||z.t==='题目对照').map(z=>z.a.map(block).join('')).join(''))
+ let c=p.ch.match(/^第\s*(\d+)\s*章/),list=$('related');list.innerHTML=''
+ if(c&&v===0){
+ let seq=data.related[+c[1]-1]||[],links=[]
+ for(let n of seq){
+ let id=all.findIndex(y=>y.i===1&&(data.name==='机器学习'?y.t:y.ch).startsWith(n+'.'))
+ if(id>=0)links.push([id,data.name==='机器学习'?all[id].t:all[id].ch])
+ }
+ if(links.length){
+ list.innerHTML='<button style="font-size:14px;color:var(--accent)" id="more">本章延伸阅读 · '+links.length+' 篇 ↗</button>'
+ $('more').onclick=()=>show('本章延伸阅读',links.map(([j,t])=>'<div><button style="text-align:left" onclick="state.returnPage='+i+';go('+j+')">'+esc(t)+'</button></div>').join(''))
+ }
+ }else if(v===1&&Number.isInteger(state.returnPage))list.innerHTML='<button onclick="go(state.returnPage)">← 回到刚才的入门页</button>'
+ let l=p.a.find(x=>x[0]==='lab');if(l)lab(l[1])
+ $('jump').value=i+1;$('jump').max=all.length;$('total').textContent=all.length;$('prev').disabled=!i
+ $('next').textContent=i===all.length-1?'回到书架':all[i+1].i!==v?'进入'+vols[v]+' →':'下一页 →'
+ $('progress').style.width=(i+1)*100/all.length+'%';$('star').textContent=state.marks.includes(i)?'★ 已藏':'☆ 收藏';toc(true);save();window.scrollTo(0,0)
+}
+function settings(){
+ let s=document.documentElement.style
+ s.setProperty('--size',state.sz+'px');$('tone').selectedIndex=state.tone
+ let a=[['#fcfaf3','#f1f2e9'],['#f2f7ee','#e5efe4'],['#f6f7f8','#edf0f1']][state.tone]
+ s.setProperty('--paper',a[0]);s.setProperty('--bg',a[1]);save()
+}
+$('tone').onchange=()=>{state.tone=$('tone').selectedIndex;settings()}
+$('down').onclick=()=>{state.sz=Math.max(15,state.sz-1);settings()}
+$('up').onclick=()=>{state.sz=Math.min(26,state.sz+1);settings()}
+$('menu').onclick=()=>document.body.classList.add('open');$('hide').onclick=()=>document.body.classList.remove('open')
+$('find').oninput=()=>toc();$('prev').onclick=()=>go(state.at-1);$('next').onclick=()=>state.at===all.length-1?location.assign('从这里开始.html'):go(state.at+1)
+$('jump').onchange=()=>go(Number($('jump').value)-1)
+$('star').onclick=()=>{let i=state.at;state.marks=state.marks.includes(i)?state.marks.filter(j=>j!==i):[...state.marks,i];$('star').textContent=state.marks.includes(i)?'★ 已藏':'☆ 收藏';save()}
+function show(title,html){$('caption').textContent=title;$('info').innerHTML=html;$('modal').showModal()}
+$('marks').onclick=()=>show('本课书签',state.marks.length?state.marks.filter(i=>all[i]).map(i=>'<div>'+link(i)+'</div>').join(''):'点右上角的收藏，把想再看一遍的页留在这里。')
+$('source').onclick=()=>show('材料与阅读说明','<p>'+esc(data.scope)+'</p>'+data.sources.map(s=>'<p>'+esc(s)+'</p>').join('')+'<p>用左右键翻页，底部输入页码可跳转。进度与书签保存在当前浏览器。移动文件或切换浏览器后可能需要重新定位。</p>'+(data.original.length?'<h3>原始课件与校方练习</h3><p>这些相对链接需要保留原来的文件夹位置。</p>'+data.original.map(([n,f])=>'<a href="../'+f.split('/').map(encodeURIComponent).join('/')+'" target="_blank">'+esc(n)+'</a>').join(''):''))
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('open');if(e.target.matches('input,select')||$('modal').open)return;if(e.key==='ArrowRight')go(state.at+1);if(e.key==='ArrowLeft')go(state.at-1)})
+__LABS__
+function follow(){let page=Number(location.hash.slice(2))-1;go(all[page]?page:all[state.at]?state.at:0)}settings();follow();window.addEventListener('hashchange',follow)
+</script></html>
