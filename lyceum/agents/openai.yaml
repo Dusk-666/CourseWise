@@ -1,4 +1,4 @@
 interface:
   display_name: "Lyceum"
   short_description: "在对话里一次讲完一个 Week 或 Block，结合课件、真题和闭卷复测"
-  default_prompt: "Let Athens whisper. 用 $lyceum 在当前对话里讲课，按课件一次完整讲完指定 Week 或 Block，结合实际案例和真题，附知识树、考试优先级、英文关键词、公式汇总与闭卷测验。只在对话中批改和复测，不生成任何文件。"
+  default_prompt: "Let Athens whisper. 用 $lyceum 在当前对话里讲课，按课件一次完整讲完指定 Week 或 Block，结合实际案例和真题，附知识树、考试优先级、英文关键词、公式汇总与闭卷测验。用课件原图或自绘静态图讲解，结合批改和复测更新本地薄弱点。"

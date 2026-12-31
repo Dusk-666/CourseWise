@@ -7,7 +7,7 @@
 
 **最好搭配6.3astra使用**
 
-[下载 Lyceum.zip](https://github.com/Dusk-666/Lyceum/releases/download/2.0.0/Lyceum.zip) · [查看 2.0.0 发布说明](https://github.com/Dusk-666/Lyceum/releases/tag/2.0.0) · [阅读技能规则](lyceum/SKILL.md)
+[下载 Lyceum.zip](https://github.com/Dusk-666/Lyceum/releases/download/2.1.0/Lyceum.zip) · [查看 2.1.0 发布说明](https://github.com/Dusk-666/Lyceum/releases/tag/2.1.0) · [阅读技能规则](lyceum/SKILL.md)
 
 ## 从一句话开始
 
@@ -44,7 +44,7 @@ Lyceum 会按课件核对知识点，用中文讲原理，保留英文术语和�
 
 ## 安装到 Codex
 
-1. 下载并解压 [Lyceum.zip](https://github.com/Dusk-666/Lyceum/releases/download/2.0.0/Lyceum.zip)。从源码安装时，直接复制仓库里的 `lyceum` 文件夹。
+1. 下载并解压 [Lyceum.zip](https://github.com/Dusk-666/Lyceum/releases/download/2.1.0/Lyceum.zip)。从源码安装时，直接复制仓库里的 `lyceum` 文件夹。
 2. 将整个 `lyceum` 文件夹放入用户技能目录。下表列出安装后应能直接找到的文件，避免多套一层同名目录。
 3. 打开 Codex 新会话，输入 `$lyceum` 并指定课程。识别到技能后即可使用英文口令。
 
@@ -55,10 +55,14 @@ Lyceum 会按课件核对知识点，用中文讲原理，保留英文术语和�
 
 ## 从 CourseWise 1.x 升级
 
-CourseWise 已更名为 Lyceum。2.0.0 的技能目录和调用名已改为 `lyceum` 和 `$lyceum`。如果装过 `teach-course`，建议将旧技能目录移出技能搜索路径，避免两个版本同时响应。若工作区的 AGENTS.md 仍要求运行旧版建档脚本，请同步更新这条规则。
+CourseWise 已更名为 Lyceum。自 2.0.0 起，技能目录和调用名已改为 `lyceum` 和 `$lyceum`。如果装过 `teach-course`，建议将旧技能目录移出技能搜索路径，避免两个版本同时响应。若工作区的 AGENTS.md 仍要求运行旧版建档脚本，请同步更新这条规则。
 
-**授课期间只读资料，进度和错题只留在当前可见对话。** 无需启动学习主页或运行随包保留的旧脚本。新版不会生成教材、缓存或学习档案，也不会读取或删除旧档案。换到没有上下文的新对话时，告诉它课程名、上次讲到的单元和想复习的内容即可。
+## 本地记录与静态插图
+
+安装 Python 3.10 或更高版本，运行 `python -m pip install pypdf pymupdf`。Windows 也可以使用 `py`。Lyceum 优先从原课件裁取插图，必要时自绘静态图。临时文件用后清理，聊天引用的图片保留在工作区的 `课堂插图` 目录中。
+
+每门课的课件目录会生成 `薄弱知识点.md`。只记录实际遇到的困难。能独立解决常规问题时升至四星并归档，能迁移时可升至五星。再次遇到困难时可调回待复习。手写笔记请放在自动更新区域之外。共享目录中的其他人也可能看到这份记录。
+
+课程进度和 PDF 缓存默认保存在用户目录下的 `.teach-course`，可通过环境变量 `TEACH_COURSE_HOME` 调整。沿用 1.x 档案时，旧薄弱点保留为待评估。2.0.0 仅留在聊天里的记录需要提供原对话才能补录。
 
 授课所用资料会进入当前 AI 会话。请只提供你有权使用的材料，避免把个人档案、课件和试卷提交到公共仓库。
-
-需要旧版学习主页或本地进度功能时，可查看 [CourseWise 1.0.0](https://github.com/Dusk-666/Lyceum/releases/tag/1.0.0)。

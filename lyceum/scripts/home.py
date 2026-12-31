@@ -103,6 +103,8 @@ def main():
         data={'done':[],'weak':[],'mastery':{},'covered':[],'pending':[],'resume':'第 0 章',**read(path,{}),**delta}
         validate(data)
         save(path,data)
+        import weakness
+        weakness.sync(a.id,data)
         return str(path)
     if a.action=='show': return state(a.id)
     if a.action=='serve': return serve(a.id,a.input)

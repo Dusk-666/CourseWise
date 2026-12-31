@@ -41,6 +41,22 @@ with tempfile.TemporaryDirectory() as td:
     t=run('turn')
     assert '薄弱 平方' not in t and '待回讲' not in t and '回归（Regression）' not in t
     assert '已讲 a' in run('turn','--all')
+    notes=root/'薄弱知识点.md'
+    assert '平方' in notes.read_text('utf8').split('## 已掌握归档')[1]
+    with notes.open('a',encoding='utf8') as f: f.write('个人笔记勿删')
+    run('save','--rate','误差抵消','2','需要提示')
+    assert '★★☆☆☆' in run('turn')
+    run('save','--rate','误差抵消','4','独立做对')
+    assert '误差抵消' not in run('turn')
+    run('save','--rate','误差抵消','3','换题后仍需要提示')
+    assert '误差抵消（★★★☆☆' in run('turn')
+    old=notes.read_text('utf8')
+    assert all(x in old for x in ('个人笔记勿删','独立做对','换题后仍需要提示'))
+    run('save','--rate','未暴露困难','5','仅讲过',fail=True)
+    run('save','--rate','误差抵消','6','无效',fail=True)
+    assert old==notes.read_text('utf8')
+    run('save','--rate','误差抵消','5','能迁移')
+    assert '误差抵消' not in run('turn')
     # Each call starts an independent process with no chat history.
     run('save','--last','调价后误差变小','--question','为何加十万元','--goal','找最佳调整量','--mode','derive')
     stable=run('turn')

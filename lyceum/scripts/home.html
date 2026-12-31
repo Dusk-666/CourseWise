@@ -37,7 +37,7 @@ async function load(id,save=false){
  el('route').replaceChildren()
  const next=d.route.find(t=>!d.done.includes(t))
  d.route.forEach((t,i)=>{const row=make('div','','item row'+(next===t?' current':''));row.append(make('span',String(i).padStart(2,'0'),'num'),make('div',t),make('b',[d.done.includes(t)?'已完成':next===t?'接下来':'',d.mastery[t]].filter(Boolean).join(' · ')));el('route').append(row)})
- el('hint').textContent='$teach-course '+(d.done.length?'继续学习':'开始学习')+d.title+'（'+active+'）'
+ el('hint').textContent='$lyceum '+(d.done.length?'继续学习':'开始学习')+d.title+'（'+active+'）'
  }catch{el('course').value=active;message('连接失败，请在聊天中重新打开学习主页。',true)}
  finally{el('save').disabled=el('course').disabled=false;el('levels').inert=false}
 }

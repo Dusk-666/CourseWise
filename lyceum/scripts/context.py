@@ -2,6 +2,7 @@
 import argparse, hashlib, logging, sys, re, unicodedata
 from pathlib import Path
 import home
+import weakness
 
 CORE=Path(__file__).resolve().parents[1]/'references'/'core.md'
 MODES=('concept','method','naming','formula','derive','answer','correct','bridge')
@@ -103,7 +104,8 @@ def checkpoint(d,a):
     for key in ('resume','case','next','return_to'):
         value=getattr(a,key)
         if value is not None: d[key]=value
-    for k,add,remove in [('weak',a.weak,a.understood),('pending',a.defer,a.resolved),
+    weakness.update(d,a)
+    for k,add,remove in [('pending',a.defer,a.resolved),
                          ('covered',a.cover,[])]:
         if add or remove:
             d[k]=list(dict.fromkeys(x for x in d.get(k,[])+add if x not in remove))
@@ -113,6 +115,7 @@ def checkpoint(d,a):
         if title not in d['done']: d['done'].append(title)
     home.validate(d)
     home.save(home.file(a.id),d)
+    weakness.sync(a.id,d)
     print('已保存',d['resume'])
 
 def brief(d,a):
@@ -132,7 +135,11 @@ def brief(d,a):
     for key,label in [('weak','薄弱'),('pending','待回讲')]:
         items=d.get(key,[])
         if items:
-            print(label,'；'.join(items if a.all or key=='pending' else items[-4:]))
+            if key=='weak':
+                visible=items if a.all else items[-4:]
+                print(label,'；'.join(weakness.summary(d,x) for x in visible))
+            else:
+                print(label,'；'.join(items))
             if key=='weak' and not a.all and len(items)>4: print('另有',len(items)-4,'项，加 --all')
     if a.all or n==0: print('路线',' / '.join(route))
     print('以下仅供教师核对，勿按此顺序或逐页朗读')
@@ -153,6 +160,7 @@ def main():
     for key in ('chapter','finish'): p.add_argument('--'+key,type=int)
     for key in ('case','resume','return-to','next','pdf','span','last','question','goal'): p.add_argument('--'+key)
     p.add_argument('--mode',choices=MODES)
+    p.add_argument('--rate',nargs=3,action='append',default=[],metavar=('TOPIC','STARS','EVIDENCE'))
     p.add_argument('--answered',action='store_true')
     p.add_argument('--rejoin',action='store_true')
     for key in ('weak','understood','defer','resolved','cover'): p.add_argument('--'+key,action='append',default=[])
@@ -162,6 +170,7 @@ def main():
     if not d: raise ValueError('请先用 home.py list 查找课程')
     if a.action=='save': return checkpoint(d,a)
     if a.action=='turn':
+        weakness.sync(a.id,d)
         brief(d,a)
         try:
             return materials(d,a)
